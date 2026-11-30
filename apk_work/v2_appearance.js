@@ -51,7 +51,12 @@
     var st = document.body.style;
     clearAppVars();
     var cardRgb = hexRgb(appCfg.card);
-    var isDark = cardRgb ? (lum(cardRgb) < 0.5) : (resolvedTheme() === "dark");
+    var themeDark = resolvedTheme() === "dark";
+    var isDark = themeDark || (cardRgb ? lum(cardRgb) < 0.5 : false);
+    var baseCard = cardRgb;
+    if (themeDark && cardRgb && lum(cardRgb) >= 0.5) {
+      baseCard = blend(cardRgb, { r: 26, g: 34, b: 48 }, 0.82);
+    }
     var tint = isDark ? { r: 255, g: 255, b: 255 } : { r: 0, g: 0, b: 0 };
     var softTarget = isDark ? { r: 20, g: 32, b: 45 } : { r: 255, g: 255, b: 255 };
 
@@ -68,12 +73,12 @@
 
     if (cardRgb) {
       var a = appCfg.alpha / 100;
-      st.setProperty("--card", cssRgb(cardRgb, a));
-      st.setProperty("--btn-bg", cssRgb(cardRgb, a));
-      st.setProperty("--surface-2", cssRgb(blend(cardRgb, tint, isDark ? 0.08 : 0.04), a));
-      st.setProperty("--formula-bg", cssRgb(blend(cardRgb, tint, isDark ? 0.12 : 0.06), a));
-      st.setProperty("--code-bg", cssRgb(blend(cardRgb, tint, isDark ? 0.14 : 0.07), a));
-      st.setProperty("--bg", cssHex(blend(cardRgb, isDark ? { r: 8, g: 12, b: 18 } : { r: 238, g: 242, b: 248 }, 0.5)));
+      st.setProperty("--card", cssRgb(baseCard, a));
+      st.setProperty("--btn-bg", cssRgb(baseCard, a));
+      st.setProperty("--surface-2", cssRgb(blend(baseCard, tint, isDark ? 0.08 : 0.04), a));
+      st.setProperty("--formula-bg", cssRgb(blend(baseCard, tint, isDark ? 0.12 : 0.06), a));
+      st.setProperty("--code-bg", cssRgb(blend(baseCard, tint, isDark ? 0.14 : 0.07), a));
+      st.setProperty("--bg", cssHex(blend(baseCard, isDark ? { r: 8, g: 12, b: 18 } : { r: 238, g: 242, b: 248 }, 0.5)));
       st.setProperty("--border", isDark ? "rgba(255,255,255,.16)" : "rgba(0,0,0,.10)");
       st.setProperty("--text", isDark ? "#e6edf6" : "#1f2937");
       st.setProperty("--muted", isDark ? "#93a1b5" : "#6b7280");

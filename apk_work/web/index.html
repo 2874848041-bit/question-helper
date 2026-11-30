@@ -227,6 +227,8 @@
   /* ==================== v2.0 ==================== */
   #bgLayer { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; background-repeat: no-repeat; pointer-events: none; }
   body.has-custom-bg { background: transparent !important; }
+  body[data-theme="dark"].has-custom-bg { background: #0f141b !important; }
+  body[data-theme="dark"] #bgLayer { filter: brightness(.5) saturate(.85); }
   body.has-custom-bg .appbar { background: rgba(245,247,251,.86); }
   body[data-theme="dark"].has-custom-bg .appbar { background: rgba(15,20,27,.86); }
   .ver-badge { font-size: 10px; color: var(--primary); background: var(--primary-soft); border-radius: 999px; padding: 2px 7px; margin-left: 6px; vertical-align: middle; font-weight: 600; }
@@ -1736,7 +1738,12 @@
     toast(themeVal === "auto" ? "主题：跟随系统" : (themeVal === "dark" ? "已切换深色" : "已切换浅色"));
   });
   if (mqDark) {
-    var onScheme = function () { if (themeVal === "auto") applyTheme(); };
+    var onScheme = function () {
+      if (themeVal === "auto") {
+        applyTheme();
+        if (typeof appCfg !== "undefined" && appCfg && typeof applyAppearance === "function") applyAppearance();
+      }
+    };
     if (mqDark.addEventListener) mqDark.addEventListener("change", onScheme);
     else if (mqDark.addListener) mqDark.addListener(onScheme);
   }
@@ -2268,7 +2275,12 @@
     var st = document.body.style;
     clearAppVars();
     var cardRgb = hexRgb(appCfg.card);
-    var isDark = cardRgb ? (lum(cardRgb) < 0.5) : (resolvedTheme() === "dark");
+    var themeDark = resolvedTheme() === "dark";
+    var isDark = themeDark || (cardRgb ? lum(cardRgb) < 0.5 : false);
+    var baseCard = cardRgb;
+    if (themeDark && cardRgb && lum(cardRgb) >= 0.5) {
+      baseCard = blend(cardRgb, { r: 26, g: 34, b: 48 }, 0.82);
+    }
     var tint = isDark ? { r: 255, g: 255, b: 255 } : { r: 0, g: 0, b: 0 };
     var softTarget = isDark ? { r: 20, g: 32, b: 45 } : { r: 255, g: 255, b: 255 };
 
@@ -2285,12 +2297,12 @@
 
     if (cardRgb) {
       var a = appCfg.alpha / 100;
-      st.setProperty("--card", cssRgb(cardRgb, a));
-      st.setProperty("--btn-bg", cssRgb(cardRgb, a));
-      st.setProperty("--surface-2", cssRgb(blend(cardRgb, tint, isDark ? 0.08 : 0.04), a));
-      st.setProperty("--formula-bg", cssRgb(blend(cardRgb, tint, isDark ? 0.12 : 0.06), a));
-      st.setProperty("--code-bg", cssRgb(blend(cardRgb, tint, isDark ? 0.14 : 0.07), a));
-      st.setProperty("--bg", cssHex(blend(cardRgb, isDark ? { r: 8, g: 12, b: 18 } : { r: 238, g: 242, b: 248 }, 0.5)));
+      st.setProperty("--card", cssRgb(baseCard, a));
+      st.setProperty("--btn-bg", cssRgb(baseCard, a));
+      st.setProperty("--surface-2", cssRgb(blend(baseCard, tint, isDark ? 0.08 : 0.04), a));
+      st.setProperty("--formula-bg", cssRgb(blend(baseCard, tint, isDark ? 0.12 : 0.06), a));
+      st.setProperty("--code-bg", cssRgb(blend(baseCard, tint, isDark ? 0.14 : 0.07), a));
+      st.setProperty("--bg", cssHex(blend(baseCard, isDark ? { r: 8, g: 12, b: 18 } : { r: 238, g: 242, b: 248 }, 0.5)));
       st.setProperty("--border", isDark ? "rgba(255,255,255,.16)" : "rgba(0,0,0,.10)");
       st.setProperty("--text", isDark ? "#e6edf6" : "#1f2937");
       st.setProperty("--muted", isDark ? "#93a1b5" : "#6b7280");
