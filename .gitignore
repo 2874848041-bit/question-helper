@@ -1,0 +1,9 @@
+.DS_Store
+*.idsig
+*.jks
+local.properties
+.gradle/
+build/
+apk_work/decomp/
+apk_work/verify_smali/
+apk_work/original_conversation.*
